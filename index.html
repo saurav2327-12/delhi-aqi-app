@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delhi-NCR AQI Mobile App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .aqi-card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        .aqi-label {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .aqi-number {
+            font-size: 80px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+
+        .aqi-status {
+            display: inline-block;
+            padding: 10px 28px;
+            border-radius: 50px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .aqi-time {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 12px;
+        }
+
+        .alert-box {
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+            display: flex;
+            gap: 12px;
+        }
+
+        .alert-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+        }
+
+        .alert-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .alert-text {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .map-container {
+            position: relative;
+            height: 280px;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .map-grid {
+            position: absolute;
+            inset: 0;
+            opacity: 0.3;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 19px, #9ca3af 19px, #9ca3af 20px),
+                repeating-linear-gradient(90deg, transparent, transparent 19px, #9ca3af 19px, #9ca3af 20px);
+        }
+
+        .zone-marker {
+            position: absolute;
+            transform: translate(-50%, -50%);
+        }
+
+        .zone-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .zone-label {
+            position: absolute;
+            top: 52px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+
+        .sources-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .source-card {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .source-icon {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 12px;
+        }
+
+        .source-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .source-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1f2937;
+        }
+
+        .cta-button {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 17px;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .cta-button:active {
+            transform: scale(0.98);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            align-items: flex-end;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 24px;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .close-btn {
+            width: 36px;
+            height: 36px;
+            background: #f3f4f6;
+            border-radius: 12px;
+            border: none;
+            font-size: 18px;
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        .route-card {
+            background: #f9fafb;
+            border-radius: 16px;
+            padding: 16px;
+            border: 2px solid #e5e7eb;
+            margin-bottom: 12px;
+        }
+
+        .route-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .route-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .route-aqi {
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .route-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+        }
+
+        .route-time {
+            color: #6b7280;
+        }
+
+        .route-improvement {
+            color: #10b981;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Delhi-NCR</h1>
+            <p>📍 Live Air Quality Monitoring</p>
+        </div>
+
+        <!-- AQI Card -->
+        <div class="aqi-card">
+            <div class="aqi-label">Current Air Quality</div>
+            <div class="aqi-number" id="aqiNumber">287</div>
+            <div class="aqi-status" id="aqiStatus">Very Unhealthy</div>
+            <div class="aqi-time">Updated just now</div>
+        </div>
+
+        <!-- Health Alert -->
+        <div class="alert-box" id="alertBox">
+            <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <div>
+                <div class="alert-title" id="alertTitle">Health Advisory</div>
+                <div class="alert-text" id="alertText">Limit outdoor exposure. Wear N95 masks outdoors.</div>
+            </div>
+        </div>
+
+        <!-- Map -->
+        <div class="card">
+            <div class="card-title">Pollution Hotspots</div>
+            <div class="map-container">
+                <div class="map-grid"></div>
+                <div class="zone-marker" style="left: 70%; top: 40%;">
+                    <div class="zone-circle" style="background: #a855f7;">342</div>
+                    <div class="zone-label">Anand Vihar</div>
+                </div>
+                <div class="zone-marker" style="left: 25%; top: 55%;">
+                    <div class="zone-circle" style="background: #ef4444;">265</div>
+                    <div class="zone-label">Dwarka</div>
+                </div>
+                <div class="zone-marker" style="left: 50%; top: 50%;">
+                    <div class="zone-circle" style="background: #f97316;">198</div>
+                    <div class="zone-label">Connaught Place</div>
+                </div>
+                <div class="zone-marker" style="left: 40%; top: 25%;">
+                    <div class="zone-circle" style="background: #ef4444;">289</div>
+                    <div class="zone-label">Rohini</div>
+                </div>
+                <div class="zone-marker" style="left: 58%; top: 55%;">
+                    <div class="zone-circle" style="background: #a855f7;">312</div>
+                    <div class="zone-label">ITO</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sources -->
+        <div class="card">
+            <div class="card-title">Pollution Sources</div>
+            <div class="sources-grid">
+                <div class="source-card">
+                    <svg class="source-icon" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <div class="source-label">Stubble</div>
+                    <div class="source-value">35%</div>
+                </div>
+                <div class="source-card">
+                    <svg class="source-icon" fill="none" stroke="#3b82f6" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                    </svg>
+                    <div class="source-label">Traffic</div>
+                    <div class="source-value">28%</div>
+                </div>
+                <div class="source-card">
+                    <svg class="source-icon" fill="none" stroke="#6b7280" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                    <div class="source-label">Industry</div>
+                    <div class="source-value">22%</div>
+                </div>
+                <div class="source-card">
+                    <svg class="source-icon" fill="none" stroke="#06b6d4" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                    </svg>
+                    <div class="source-label">Weather</div>
+                    <div class="source-value">15%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Button -->
+        <button class="cta-button" onclick="openModal()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+            </svg>
+            Find Safe Route
+        </button>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="routeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Safer Routes</div>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            
+            <div class="route-card">
+                <div class="route-header">
+                    <div class="route-name">Ring Road</div>
+                    <div class="route-aqi" style="background: #f97316;">245 AQI</div>
+                </div>
+                <div class="route-info">
+                    <span class="route-time">⏱ 35 min</span>
+                    <span class="route-improvement">15% cleaner</span>
+                </div>
+            </div>
+
+            <div class="route-card">
+                <div class="route-header">
+                    <div class="route-name">Inner Circle</div>
+                    <div class="route-aqi" style="background: #f97316;">198 AQI</div>
+                </div>
+                <div class="route-info">
+                    <span class="route-time">⏱ 42 min</span>
+                    <span class="route-improvement">31% cleaner</span>
+                </div>
+            </div>
+
+            <div class="route-card">
+                <div class="route-header">
+                    <div class="route-name">NH-48 Bypass</div>
+                    <div class="route-aqi" style="background: #eab308;">165 AQI</div>
+                </div>
+                <div class="route-info">
+                    <span class="route-time">⏱ 48 min</span>
+                    <span class="route-improvement">42% cleaner</span>
+                </div>
+            </div>
+
+            <button class="cta-button" style="margin-top: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                Open in Maps
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentAQI = 287;
+
+        function getAQIData(aqi) {
+            if (aqi <= 50) return { status: 'Good', color: '#10b981', bgColor: '#d1fae5', textColor: '#065f46', advice: 'Air quality is acceptable for most people.' };
+            if (aqi <= 100) return { status: 'Moderate', color: '#f59e0b', bgColor: '#fef3c7', textColor: '#92400e', advice: 'Unusually sensitive people should consider limiting prolonged outdoor exertion.' };
+            if (aqi <= 200) return { status: 'Unhealthy', color: '#f97316', bgColor: '#ffedd5', textColor: '#9a3412', advice: 'Sensitive groups should reduce prolonged outdoor activities.' };
+            if (aqi <= 300) return { status: 'Very Unhealthy', color: '#ef4444', bgColor: '#fee2e2', textColor: '#991b1b', advice: 'Limit outdoor exposure. Wear N95 masks outdoors.' };
+            return { status: 'Hazardous', color: '#a855f7', bgColor: '#f3e8ff', textColor: '#6b21a8', advice: 'Stay indoors. Avoid all outdoor activities. Use air purifiers.' };
+        }
+
+        function updateAQI() {
+            const data = getAQIData(currentAQI);
+            document.getElementById('aqiNumber').textContent = Math.round(currentAQI);
+            document.getElementById('aqiNumber').style.color = data.color;
+            document.getElementById('aqiStatus').textContent = data.status;
+            document.getElementById('aqiStatus').style.background = data.color;
+            document.getElementById('alertBox').style.background = data.bgColor;
+            document.getElementById('alertBox').style.borderColor = data.color;
+            document.getElementById('alertBox').style.color = data.textColor;
+            document.getElementById('alertTitle').style.color = data.textColor;
+            document.getElementById('alertText').textContent = data.advice;
+        }
+
+        function simulateAQI() {
+            setInterval(() => {
+                currentAQI = Math.max(180, Math.min(350, currentAQI + (Math.random() - 0.5) * 10));
+                updateAQI();
+            }, 5000);
+        }
+
+        function openModal() {
+            document.getElementById('routeModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('routeModal').classList.remove('active');
+        }
+
+        updateAQI();
+        simulateAQI();
+    </script>
+</body>
+</html>
